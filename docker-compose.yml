@@ -1,0 +1,54 @@
+name: test-urt
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend/Dockerfile
+    container_name: test-urt-backend
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./backend:/var/www/html 
+    depends_on:
+      - db
+    networks:
+      - default-network
+
+  webserver:
+    image: nginx:1.30
+    container_name: test-urt-web
+    ports:
+      - "127.0.0.1:8192:80"
+    volumes:
+      - ./backend:/var/www/html
+      - ./docker/config/nginx:/etc/nginx/conf.d
+    depends_on:
+      - backend
+    networks:
+      - default-network
+
+  db:
+    image: mariadb:11.8.6
+    container_name: test-urt-db
+    restart: always
+    ports:
+      - "127.0.0.1:3331:3306"
+    environment:
+      # MYSQL_DATABASE: ${DB_DATABASE}
+      # MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: "root"
+    volumes:
+      - db_volume:/var/lib/mysql
+      - ./docker/dump:/docker-entrypoint-initdb.d
+    networks:
+      - default-network
+
+volumes:
+  db_volume:
+  rabbitmq_data:
+  redis_data:
+
+networks:
+  default-network:
+    driver: bridge
