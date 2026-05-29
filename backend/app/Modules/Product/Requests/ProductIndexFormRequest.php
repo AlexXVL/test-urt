@@ -21,6 +21,16 @@ final class ProductIndexFormRequest extends FormRequest
             'category_ids' => ['filled', 'array'],
             'category_ids.*' => ['required', 'integer', 'exists:categories,id'],
             'in_stock' => ['filled', 'boolean'],
+            'page' => ['required', 'integer', 'min:1'],
+            'per_page' => ['required', 'integer', 'min:5', 'max:100'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'page' => isset($this->page) ? (int)$this->page : 1,
+            'per_page' => isset($this->per_page) ? (int)$this->per_page : 15,
+        ]);
     }
 }
